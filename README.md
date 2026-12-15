@@ -1,78 +1,82 @@
 # Landing Gear Overhaul Progress & Parts Control System
 
-Modern Python/Streamlit replacement for the Excel-based "Landing Gear Overhaul — Progress & Parts Control Workbook".
+Modern replacement for the Excel-based "Landing Gear Overhaul — Progress & Parts Control Workbook".
 
-## What it does (same as the Excel)
+Two versions are included:
 
-- **One unit (serial number) at a time** – header data: Aircraft, Tail, Component, PN, SN, Induction / Target / Completion dates, Location.
-- **Summary / Dashboard**
-  - Overall Progress % (weighted by standard days)
-  - Status (NOT STARTED → STARTED → IN PROGRESS → NEARING COMPLETION → COMPLETED)
-  - Current stage (first incomplete major milestone)
-  - Days elapsed & standard duration
-  - Editable milestone table with Completion %, Actual days, Remark
-  - Automatic weight % and progress contribution
-- **Parts Master**
-  - Up to unlimited parts (Excel was capped at 10 000)
-  - Fields: FIG ITEM, Description, PN, SN, TSFN/RID, QTY, Physical Location, Next Shop, Remark, Status
-  - Assign any part to one or many shops with a single click (“Assign today”)
-- **Shop sheets** (Machine, NDT, Plating, Harness, Paint, Purchasing)
-  - Automatically lists every part that has an assignment date for that shop
-  - Green-style linked fields (description, PN, SN, location, status…) come from Parts Master
-  - Local yellow-style fields: Sent date, Target date, EDD, Task, Notes
-  - Progress % derived from Status (Completed-like → 100 %, PROCESS/WFP → 50 %, else 0 %)
-  - Meet plan? = Yes / No / Late / On track
-- **Constraints & Next Action Items** tables
-- Controlled dropdowns for Physical Location and Status (same lists as the Excel)
+1. **HTML Website** (`web/`) – pure browser app, works offline, ready for GitHub Pages  
+2. **Python / Streamlit app** (`app.py`) – richer desktop-style interface with SQLite
 
-## Improvements over the Excel template
+---
 
-| Area | Excel limitation | This application |
-|------|------------------|------------------|
-| Data integrity | Easy to type over formulas / green cells | Forms + validated dropdowns; calculations never overwritten |
-| Performance | Heavy INDEX/MATCH on 10 k rows, needs F9 | Instant queries, real-time updates |
-| Multi-unit | One .xlsx file per serial | Single database, switch units in sidebar |
-| Search / filter | Limited | Full-text search on Parts Master |
-| Audit | None | History table for location / status changes |
-| Visualisation | None | Progress bar + bar chart by major milestone |
-| Collaboration | File sharing / version conflicts | Central SQLite (can later move to PostgreSQL) |
-| Capacity | 10 000 parts / 1 500 per shop | Unlimited |
-| Export | Manual | Download any table as Excel |
-| Mobile / web | Desktop Excel only | Runs in browser (can be deployed) |
+## 🌐 HTML Website (recommended for quick use)
 
-## Quick start
+A complete website version lives in the [`web/`](web/) folder.
+
+### Try it now
+1. Open the folder: [web/index.html](web/index.html)
+2. Or enable **GitHub Pages**:
+   - Go to repository **Settings → Pages**
+   - Source: Deploy from branch `main`
+   - Folder: `/web` (or `/docs` if you move it)
+   - After a minute the site will be live at:
+     `https://gizachewl.github.io/landing-gear-overhaul-tracker/`
+
+### Run locally
+```bash
+cd web
+# just open index.html in a browser
+# or serve it:
+python -m http.server 8080
+# then visit http://localhost:8080
+```
+
+### Features of the website
+- Dashboard with live progress % and chart
+- Parts Master (search, add, bulk assign to shops)
+- All 6 shop views (Machine, NDT, Plating, Harness, Paint, Purchasing)
+- Constraints & Action items
+- Data stored in browser localStorage
+- **Export / Import JSON** for backup and transfer
+- Works completely offline – no server required
+
+---
+
+## 🐍 Python / Streamlit version
 
 ```bash
-cd lg_overhaul_app
 pip install -r requirements.txt
 streamlit run app.py
 ```
 
-The app opens in your browser.  
-Create a unit (sidebar → Create / Manage Units), then add parts and assign them to shops.
+Uses SQLite (`lg_overhaul.db`). Good for heavier multi-unit use and future multi-user deployment.
 
-## Database
+---
 
-All data is stored in `lg_overhaul.db` (SQLite) next to the app.  
-Back it up by copying the file.  
-One database can hold many landing-gear units.
+## What both versions do (same as the original Excel)
 
-## Mapping from Excel colours / concepts
+- **One unit (serial number) at a time** – Aircraft, Tail, Component, PN, SN, dates, Location
+- **Summary / Dashboard**
+  - Weighted Overall Progress %
+  - Status (NOT STARTED → STARTED → IN PROGRESS → NEARING COMPLETION → COMPLETED)
+  - Current stage + Days elapsed
+  - Editable milestones with Completion %
+- **Parts Master** – unlimited parts, assign to any/all shops with one click
+- **Shop sheets** – automatic list of assigned parts + local Sent/Target/EDD/Task fields
+- Progress % and Meet plan? calculated from Status and dates
+- Constraints & Next Action Items
 
-- **Yellow input cells** → editable fields in forms and data editors
-- **Green linked cells** → read-only columns pulled from Parts Master
-- **Grey/black formulas** → calculated on the fly (Overall %, Status, Current stage, Progress %, Meet plan)
-- **Assign date + Ctrl+;** → “Assign selected to shops (today)” button
-- **Physical Location** is the single source of truth and appears on every shop view
+## Improvements over Excel
 
-## Extending further (ideas)
-
-- Import parts list from CSV / Excel
-- PDF work-order / status report generation
-- User login + role-based access (shop-only views)
-- E-mail alerts when a part is Late
-- Move SQLite → PostgreSQL for multi-user concurrent access
-- REST API for integration with ERP / MRO systems
+| Area | Excel | This system |
+|------|-------|-------------|
+| Integrity | Easy to overwrite formulas | Validated forms, calculations never overwritten |
+| Performance | Heavy INDEX/MATCH + F9 | Instant |
+| Multi-unit | One file per serial | Switch units easily |
+| Search | Limited | Full search |
+| Visuals | None | Progress chart |
+| Access | Desktop Excel only | Browser (any device) |
+| Backup | Manual file copy | Export JSON |
 
 ---
 
